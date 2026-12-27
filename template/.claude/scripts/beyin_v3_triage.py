@@ -576,15 +576,14 @@ def _active_thread_count(lines):
                 inside = word == 'active'
             elif inside:
                 active.append(line)
-        labelled = active
     else:
         end = next((index for index, word in enumerate(words)
                     if word and word.startswith(('closed', 'kapan', 'kapal', 'onceki', 'arsiv'))), len(lines))
-        active, labelled = lines[:end], lines
+        active = lines[:end]
     from beyin_v3_compact import _frontmatter_end
     return (len(re.findall(r'(?m)^###[ \t]+\S', '\n'.join(active)))
             or len(re.findall(r'(?i)\*\*(?:status|durum):\*\*[ \t]*(?:[^\w\n]*)[ \t]*(?:active|aktif)',
-                              '\n'.join(labelled)))
+                              '\n'.join(active)))
             or sum(1 for section in _active_sections(lines[_frontmatter_end(lines):])
                    for _ in _bullet_topics(line for line, heading in section if not heading)))
 
